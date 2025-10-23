@@ -1,3 +1,3 @@
 module github.com/TGlimmer/telegram-bot-api
 
-go 1.23
+go 1.25
