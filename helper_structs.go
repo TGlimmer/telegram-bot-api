@@ -19,15 +19,16 @@ func (base ChatConfig) paramsWithKey(key string) (Params, error) {
 // BaseChat is base type for all chat config types.
 type BaseChat struct {
 	ChatConfig
-	BusinessConnectionID BusinessConnectionID
-	MessageThreadID      int
-	ProtectContent       bool
-	ReplyMarkup          interface{}
-	DisableNotification  bool
-	AllowPaidBroadcast   bool
-	MessageEffectID      string // for private chats only
-	ReplyParameters      ReplyParameters
-	AllowPaidBroadcast   bool // for channel posts only
+	BusinessConnectionID    BusinessConnectionID
+	MessageThreadID         int
+	DirectMessagesTopicID   int
+	ProtectContent          bool
+	ReplyMarkup             any
+	DisableNotification     bool
+	AllowPaidBroadcast      bool
+	MessageEffectID         string // for private chats only
+	ReplyParameters         ReplyParameters
+	SuggestedPostParameters *SuggestedPostParameters
 }
 
 func (chat *BaseChat) params() (Params, error) {
@@ -42,17 +43,21 @@ func (chat *BaseChat) params() (Params, error) {
 	params.Merge(p1)
 
 	params.AddNonZero("message_thread_id", chat.MessageThreadID)
+	params.AddNonZero("direct_messages_topic_id", chat.DirectMessagesTopicID)
 	params.AddBool("disable_notification", chat.DisableNotification)
 	params.AddBool("allow_paid_broadcast", chat.AllowPaidBroadcast)
 	params.AddBool("protect_content", chat.ProtectContent)
 	params.AddNonEmpty("message_effect_id", chat.MessageEffectID)
-	params.AddBool("allow_paid_broadcast", chat.AllowPaidBroadcast)
 
 	err = params.AddInterface("reply_markup", chat.ReplyMarkup)
 	if err != nil {
 		return params, err
 	}
 	err = params.AddInterface("reply_parameters", chat.ReplyParameters)
+	if err != nil {
+		return params, err
+	}
+	err = params.AddInterface("suggested_post_parameters", chat.SuggestedPostParameters)
 	return params, err
 }
 
@@ -131,7 +136,8 @@ func (base BaseChatMessage) params() (Params, error) {
 // BaseChatMessages is a base type for all messages in chats.
 type BaseChatMessages struct {
 	ChatConfig
-	MessageIDs []int
+	MessageIDs           []int
+	BusinessConnectionID BusinessConnectionID
 }
 
 func (base BaseChatMessages) params() (Params, error) {
@@ -139,6 +145,11 @@ func (base BaseChatMessages) params() (Params, error) {
 	if err != nil {
 		return params, err
 	}
+	p1, err := base.BusinessConnectionID.params()
+	if err != nil {
+		return params, err
+	}
+	params.Merge(p1)
 	err = params.AddInterface("message_ids", base.MessageIDs)
 
 	return params, err

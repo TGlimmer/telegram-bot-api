@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	api "github.com/OvyFlash/telegram-bot-api"
+	api "github.com/TGlimmer/telegram-bot-api"
 )
 
 // func main() { polling_inline_query() }
@@ -33,7 +33,7 @@ func polling_inline_query() {
 			InlineQueryID: update.InlineQuery.ID,
 			IsPersonal:    true,
 			CacheTime:     0,
-			Results:       []interface{}{article},
+			Results:       []any{article},
 		}
 
 		if _, err := bot.Request(inlineConfig); err != nil {

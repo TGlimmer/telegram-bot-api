@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"sync"
 
-	api "github.com/OvyFlash/telegram-bot-api"
+	api "github.com/TGlimmer/telegram-bot-api"
 )
 
 // func main() { webhook_custom_handler() }
